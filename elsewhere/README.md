@@ -20,7 +20,7 @@ The proposed ranking and nicheness methods are our product design, not Beli's pr
 
 ## Working prototype flows
 
-- New users choose optional interests on one animated welcome screen, then land in Discover with a dismissible saving tip. Draft choices and completion persist across restarts; existing local histories skip onboarding. The first save offers View list. Example social data starts off for new users and remains available in About.
+- New users choose optional interests, then an optional local profile name and photo. Draft interests and completion persist across restarts; returning users land directly in Discover. You → Edit profile updates the name or photo, with an initials fallback and photo removal. Profile details stay on this device and the name is used in profile and personal-guide sharing. The first save offers View list. Example social data starts off for new users and remains available in About.
 - Search 11 real activities; filter by admission budget, approximate radius, vibe, and suggested duration. Unknown prices do not satisfy a strict budget.
 - Pan and zoom the real map, select activity markers, search the visible area, recenter on your device location with permission, and switch to the same filtered list.
 - Native uses `react-native-maps` (Apple Maps on iOS); web uses Leaflet and OpenStreetMap tiles. Map tiles require internet. Points have source provenance and precision notes: some identify parks or peaks rather than entrances. Distances are straight-line from Downtown SLO until you use My location; then nearby filtering and distances use the returned device coordinates. Location denial, failure, and timeout leave the map in place and show an error.

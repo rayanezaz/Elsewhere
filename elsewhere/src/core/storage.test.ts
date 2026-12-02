@@ -24,7 +24,7 @@ test("migrating existing history preserves choices, visits, guides and local det
     interests: ["Explore", "Learn"], demoSocial: true, city: "Los Angeles",
   };
   const migrated = parseStoredState(JSON.stringify(legacy));
-  const { version, onboarding, sampleVisitDatesAdded, ...personal } = migrated;
+  const { version, onboarding, sampleVisitDatesAdded, profile, ...personal } = migrated;
   const { version: oldVersion, ...original } = legacy;
   assert.equal(version, 2);
   assert.deepEqual(personal, original);

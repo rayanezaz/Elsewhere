@@ -28,6 +28,14 @@
         {
           "locationWhenInUsePermission": "Allow Elsewhere to find experiences near you."
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Elsewhere to choose your profile photo.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
       ]
     ],
     "scheme": "elsewhere",

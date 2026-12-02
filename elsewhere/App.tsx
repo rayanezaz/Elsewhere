@@ -5,7 +5,6 @@ import {
   Animated,
   BackHandler,
   Easing,
-  Image,
   Linking,
   Platform,
   Pressable,
@@ -46,6 +45,8 @@ import ExperienceMap from "./src/components/ExperienceMap";
 import BottomSheet from "./src/components/Sheet";
 import ActivityDetail from "./src/components/ActivityDetail";
 import Onboarding from "./src/components/Onboarding";
+import ProfileAvatar from "./src/components/ProfileAvatar";
+import ProfileEditor from "./src/components/ProfileEditor";
 import { useStoredData } from "./src/components/useStoredData";
 import { useReducedMotion } from "./src/components/useReducedMotion";
 import { completeOnboarding, dismissFirstSavePrompt, toggleDraftInterest, toggleSavedExperience } from "./src/core/storage";
@@ -74,6 +75,7 @@ import {
 
 type Page = "discover" | "lists" | "friends" | "you" | "detail" | "guide";
 type Sheet =
+  | "edit-profile"
   | "profile-interests"
   | "profile-share"
   | "filters"
@@ -391,7 +393,7 @@ function Elsewhere() {
       : fit(b) - fit(a),
   );
   const personalGuide: ExperienceGuide = {
-    id: "you", title: "My SLO favorites", author: "You", city: "San Luis Obispo",
+    id: "you", title: "My SLO favorites", author: data.profile.name, city: "San Luis Obispo",
     description: "My favorite experiences in San Luis Obispo.",
     coverId: data.guide[0] || "", experienceIds: data.guide, notes: data.guideNotes,
   };
@@ -839,9 +841,9 @@ function Elsewhere() {
     return (
       <View>
         <View style={{ alignItems: "center", paddingHorizontal: 24, paddingTop: 8, paddingBottom: 24 }}>
-          <Image source={require("./assets/profile/jaydon-beli.png")} accessibilityLabel="Your profile photo"
-            style={{ width: 104, height: 104, borderRadius: 52, marginBottom: 18 }} resizeMode="cover" />
-          <T style={[s.heading, { fontSize: 20 }]}>@jaydonkc</T>
+          <ProfileAvatar profile={data.profile} />
+          <T style={[s.heading, { fontSize: 20, marginTop: 18 }]}>{data.profile.name}</T>
+          <Button secondary onPress={() => setSheet("edit-profile")}>Edit profile</Button>
           <T style={[s.muted, { marginTop: 5 }]}>{data.city}</T>
           <View style={{ flexDirection: "row", paddingVertical: 18, width: "100%" }}>
             {([ ["followers", "Followers"], ["following", "Following"] ] as const).map(([key, label]) => (
@@ -1033,6 +1035,9 @@ function Elsewhere() {
     );
   }
   function sheetView() {
+    if (sheet === "edit-profile") return <ProfileEditor initial={data.profile}
+      onSave={(profile) => { setData((d) => ({ ...d, profile })); setSheet(null); }}
+      onCancel={() => setSheet(null)} />;
     if (sheet === "profile-interests") return <>
       <T style={s.heading}>Edit your interests</T>
       <View style={s.wrap}>
@@ -1044,7 +1049,7 @@ function Elsewhere() {
       <Button onPress={() => setSheet(null)}>Done</Button>
     </>;
     if (sheet === "profile-share") {
-      const text = `Jaydon Chen · @jaydonkc\nElsewhere · ${data.city}\n${data.preferences.length} experiences · ${data.saved.length} want to try`;
+      const text = `${data.profile.name}\nElsewhere · ${data.city}\n${data.preferences.length} experiences · ${data.saved.length} want to try`;
       return <>
         <T style={s.heading}>Share profile</T>
         <T selectable style={s.muted}>{text}</T>
@@ -1470,11 +1475,11 @@ function Elsewhere() {
         <StatusBar style="light" />
         <SafeAreaView style={[s.app, s.pad, { justifyContent: "center", gap: 32 }]} edges={["top", "bottom"]}>
           <T style={s.wordmark}>elsewhere</T>
-          <Image source={require("./assets/profile/jaydon-beli.png")} accessibilityLabel="Your profile photo"
-            style={{ width: 96, height: 96, borderRadius: 48, marginTop: 24 }} resizeMode="cover" />
-          <T accessibilityRole="header" style={s.serif}>Welcome back, Jaydon.</T>
-          <View style={{ gap: 12, marginTop: 40 }}>
-          <Button onPress={() => {
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 24, paddingBottom: 24 }}>
+          <T accessibilityRole="header" style={s.serif}>Make yourself at home.</T>
+          {saveError && <><T accessibilityRole="alert" style={s.muted}>Your latest changes haven’t been saved.</T><Button secondary onPress={retrySave}>Retry save</Button></>}
+          <ProfileEditor setup initial={data.profile} onSave={(profile) => {
+            setData((d) => ({ ...d, profile }));
             appOpacity.setValue(reducedMotion === false ? 0 : 1);
             setEnteringDiscover(true);
             setLaunchStep("complete");
@@ -1482,15 +1487,14 @@ function Elsewhere() {
             setMode("all");
             setMap(false);
             nav("discover");
-          }}>Continue as Jaydon</Button>
-          <Button secondary onPress={() => {
+          }} onCancel={() => {
             setData((d) => ({
               ...d,
               onboarding: { ...d.onboarding, step: "interests", draftInterests: [...d.interests] },
             }));
             setLaunchStep("onboarding");
-          }}>Back</Button>
-          </View>
+          }} />
+          </ScrollView>
         </SafeAreaView>
       </View>
     );
@@ -1505,7 +1509,7 @@ function Elsewhere() {
           </Pressable>
         </View>}
         {page === "you" && <View style={s.header}>
-          <T style={s.heading}>Jaydon Chen</T>
+          <T style={s.heading}>{data.profile.name}</T>
           <View style={{ flexDirection: "row" }}>
             <Icon name="share-outline" label="Share profile" onPress={() => setSheet("profile-share")} />
             <Icon name="menu-outline" label="Open menu" onPress={() => setSheet("menu")} />
@@ -1660,6 +1664,7 @@ function Elsewhere() {
               {
                 {
                   filters: "Make it your kind of day",
+                  "edit-profile": "Edit profile",
                   "profile-interests": "Edit interests",
                   "profile-share": "Share profile",
                   log: "Your experience",

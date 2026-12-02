@@ -1,4 +1,5 @@
 import { parseCustomActivities } from "./customActivities";
+import { parseProfile, type LocalProfile } from "./profile";
 import { catalog, VIBES, type Experience } from "../data/catalog";
 import { Preference } from "./ranking";
 import { parseVisitDate, randomVisitDate } from "./visitDate";
@@ -14,6 +15,7 @@ export type OnboardingState = {
 };
 
 export type Stored = {
+  profile: LocalProfile;
   version: 2;
   customActivities?: Experience[];
   sampleVisitDatesAdded: boolean;
@@ -31,6 +33,7 @@ export type Stored = {
 
 export function createFreshState(): Stored {
   return {
+    profile: parseProfile(null),
     version: 2,
     sampleVisitDatesAdded: true,
     saved: [],
@@ -87,6 +90,7 @@ export function parseStoredState(raw: string | null): Stored {
   const guide = ids(p.guide);
   return {
     ...fresh,
+    profile: parseProfile(p.profile),
     ...(customActivities.length ? { customActivities } : {}),
     saved,
     preferences: p.preferences.filter((r): r is Preference =>
